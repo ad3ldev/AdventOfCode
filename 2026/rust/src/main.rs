@@ -1,6 +1,5 @@
-use crate::day_01::hello;
-
 mod day_01;
 fn main() {
-    hello();
+    day_01::part_1();
+    day_01::part_2();
 }
