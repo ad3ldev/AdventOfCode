@@ -1,10 +1,14 @@
-use std::{collections::HashMap, fs, iter, sync::LazyLock};
+use std::{collections::HashMap, iter, sync::LazyLock};
+
+use crate::utils;
+
+const INPUT: &str = "input/day_02.txt";
 
 static COLOR_DISTANCE: LazyLock<HashMap<char, i8>> =
     LazyLock::new(|| HashMap::from([('r', 0), ('o', 1), ('y', 2), ('g', 3), ('b', 4), ('v', 5)]));
 
 static INSTRUCTIONS: LazyLock<Vec<char>> = LazyLock::new(|| {
-    let raw = fs::read_to_string("input/day_02.txt").expect("No file found");
+    let raw = utils::read_input_to_string(INPUT);
     raw.trim().chars().collect()
 });
 

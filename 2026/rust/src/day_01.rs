@@ -1,7 +1,11 @@
-use std::{collections::HashMap, fs, sync::LazyLock};
+use std::{collections::HashMap, sync::LazyLock};
+
+use crate::utils;
+
+const INPUT: &str = "input/day_01.txt";
 
 static IDS_COUNTS: LazyLock<Vec<(u16, u16)>> = LazyLock::new(|| {
-    let raw = fs::read_to_string("input/day_01.txt").expect("No file found");
+    let raw = utils::read_input_to_string(INPUT);
     let mut counts: HashMap<u16, u16> = HashMap::new();
     for line in raw.trim().lines() {
         let id = line.trim().parse().expect("invalid id");
