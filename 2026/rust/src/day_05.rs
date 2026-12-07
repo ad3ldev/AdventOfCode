@@ -1,4 +1,4 @@
-use std::sync::LazyLock;
+use std::{collections::HashSet, sync::LazyLock};
 
 use crate::utils;
 
@@ -64,31 +64,31 @@ fn button_pressed(input: &str) -> Actions {
     Actions::None
 }
 
-fn perform_button(current: &String, action: &Actions) -> String {
-    let mut result = String::new();
+fn perform_button(current: &String, action: &Actions) -> u32 {
+    let mut result = String::from(current);
     match action {
         Actions::Append { a } => {
-            if current == "0" {
-                result = current.replace("0", &a.to_string());
+            if current.eq("0") {
+                result = result.replace("0", &a.to_string());
             } else {
                 result.push_str(&a.to_string());
             }
         }
         Actions::Multiply { a } => {
-            let mut value = current.trim().parse::<u32>().unwrap_or(0);
+            let mut value = result.trim().parse::<u32>().unwrap_or(0);
             value *= *a as u32;
             result = value.to_string();
         }
         Actions::Divide { a } => {
-            let mut value = current.trim().parse::<u32>().unwrap_or(0);
+            let mut value = result.trim().parse::<u32>().unwrap_or(0);
             value /= *a as u32;
             result = value.to_string();
         }
         Actions::Replace { a, b } => {
-            result = current.replace(&a.to_string(), &b.to_string());
+            result = result.replace(&a.to_string(), &b.to_string());
         }
         Actions::Oct => {
-            let value = current.parse::<u32>().unwrap_or(0);
+            let value = result.parse::<u32>().unwrap_or(0);
             result = format!("{:o}", value);
         }
         Actions::Backspace => {
@@ -100,38 +100,44 @@ fn perform_button(current: &String, action: &Actions) -> String {
         Actions::None => {}
     };
     if result.len() > 4 {
-        return current.clone();
+        return current.parse::<u32>().unwrap_or(0);
     }
-    result
+    result.parse::<u32>().unwrap_or(0)
+}
+
+fn get_visited_values(
+    seen: &mut HashSet<u32>,
+    current: String,
+    depth: usize,
+    max_depth: Option<usize>,
+) {
+    if let Some(max) = max_depth
+        && depth > max
+    {
+        return;
+    }
+    for button in BUTTONS_PUSHED.iter() {
+        let new_value = perform_button(&current, &button_pressed(button));
+        if current.eq(&new_value.to_string()) {
+            continue;
+        }
+        let is_new = seen.insert(new_value);
+        if max_depth.is_none() && !is_new {
+            continue;
+        }
+        get_visited_values(seen, new_value.to_string(), depth + 1, max_depth);
+    }
 }
 
 pub fn part_1() {
-    // let mut results = Vec::new();
-    // let permutations = permutations_up_to(&BUTTONS_PUSHED, 3);
-    // for permutation in permutations.iter() {
-    //     let mut result = String::from("0");
-    //     for input in permutation {
-    //         perform_button(&mut result, button_pressed(input))
-    //     }
-    //     results.push(result);
-    // }
-    // results.sort();
-    // results.dedup();
-    // let final_result: u32 = results.iter().map(|x| x.parse::<u32>().unwrap_or(0)).sum();
-    // println!("Part 1: {final_result}");
+    let start = String::from("0");
+    let mut seen = HashSet::from([0]);
+    get_visited_values(&mut seen, start, 1, Some(3));
+    println!("Part 1: {}", seen.iter().sum::<u32>())
 }
 pub fn part_2() {
-    // let mut results = Vec::new();
-    // let permutations = permutations_up_to(&BUTTONS_PUSHED, BUTTONS_PUSHED.len());
-    // for permutation in permutations.iter() {
-    //     let mut result = String::from("0");
-    //     for input in permutation {
-    //         perform_button(&mut result, button_pressed(input))
-    //     }
-    //     results.push(result);
-    // }
-    // results.sort();
-    // results.dedup();
-    // let final_result: u64 = results.iter().map(|x| x.parse::<u64>().unwrap_or(0)).sum();
-    // println!("Part 2: {final_result}");
+    let start = String::from("0");
+    let mut seen = HashSet::from([0]);
+    get_visited_values(&mut seen, start, 1, None);
+    println!("Part 2: {}", seen.iter().sum::<u32>())
 }

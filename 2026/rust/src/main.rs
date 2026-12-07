@@ -7,7 +7,7 @@ mod utils;
 use std::time::Instant;
 
 fn main() {
-    for day in 5..=u8::MAX {
+    for day in 1..=u8::MAX {
         println!("Day: {day}");
         let start = Instant::now();
         match day {
