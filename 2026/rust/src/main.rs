@@ -3,6 +3,7 @@ mod day_02;
 mod day_03;
 mod day_04;
 mod day_05;
+mod day_06;
 mod utils;
 use std::time::Instant;
 
@@ -30,6 +31,10 @@ fn main() {
             5 => {
                 day_05::part_1();
                 day_05::part_2();
+            }
+            6 => {
+                day_06::part_1();
+                day_06::part_2();
             }
             _ => {
                 break;
